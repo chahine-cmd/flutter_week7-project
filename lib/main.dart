@@ -84,57 +84,57 @@ class _MenuScreenState extends State<MenuScreen> {
     required IconData icon,
     required VoidCallback onPressed,
   }) {
-    return Card(
-      elevation: 5,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
 
+    return SizedBox(
+      width: 250,
+      height: 140,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(15),
+        onTap: onPressed,
+        child: Card(
+          elevation: 5,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
             Icon(
               icon,
               size: 30,
               color: Colors.orange,
             ),
 
-            const SizedBox(height: 5),
+            const SizedBox(height: 8),
 
             Text(
-              title,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
 
-            const SizedBox(height: 3),
+              const SizedBox(height: 5),
 
-            Text(
-              description,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 14,
+              Text(
+                description,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                ),
               ),
-            ),
-
-            const SizedBox(height: 10),
-
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size(120, 40),
-              ),
-              onPressed: onPressed,
-              child: const Text('Customize'),
-            ),
-
-          ],
+            ],
+          ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -297,11 +297,129 @@ class _MenuScreenState extends State<MenuScreen> {
             const SizedBox(height: 20),
             */
 
-// ---------------------------------------------
-// Gemini AI Recommendation
-// ---------------------------------------------
-        
-        ElevatedButton(
+  
+ 
+
+        const SizedBox(height: 10),
+
+
+
+            // --------------------------------------------------------------------
+            // Pizza button - Margherita
+            // ------------------------------------------------------------------
+            
+           /*  ElevatedButton(
+           /* style: pizzaButtonStyle,*/
+               onPressed: () async {
+                final order = await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CustomizeScreen(
+                      pizzaName: 'Margherita',
+                    ),
+                  ),
+                );
+
+                if (order != null) {
+                  final cartProvider = 
+                    Provider.of<CartProvider>(context, listen: false);
+                  
+                  cartProvider.addOrder(order);              
+                }
+              },
+              child: const Text('🍕 Margherita'),
+            ),
+          */
+
+            buildPizzaCard(
+              title: 'Margherita',
+              description: 'Classic Cheese Pizza',
+              icon: Icons.local_pizza,
+              onPressed: () async {
+                final order = await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CustomizeScreen(
+                      pizzaName: 'Margherita',
+                    ),
+                  ),
+                );
+
+                if (order != null) {
+                  final cartProvider =
+                      Provider.of<CartProvider>(context, listen: false);
+
+                  cartProvider.addOrder(order);
+                }
+              },
+            ),
+
+            const SizedBox(height: 20),
+
+            // --------------------------------------------------------------------
+            // Pizza button - Pepperoni
+            // ------------------------------------------------------------------
+
+            buildPizzaCard(
+              title: 'Pepperoni',
+              description: 'Customer Favorite',
+              icon: Icons.local_pizza,
+              onPressed: () async {
+                final order = await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CustomizeScreen(
+                      pizzaName: 'Pepperoni',
+                    ),
+                  ),
+                );
+
+                if (order != null) {
+                  final cartProvider =
+                      Provider.of<CartProvider>(context, listen: false);
+
+                  cartProvider.addOrder(order);
+                }
+              },
+            ),
+
+            const SizedBox(height: 20),
+
+            // ------------------------------------------------------------------
+            // Pizza button - Veggie
+            // ------------------------------------------------------------------
+
+
+              buildPizzaCard(
+                title: 'Veggie',
+                description: 'Fresh Garden Vegetables',
+                icon: Icons.eco,
+                onPressed: () async {
+                  final order = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const CustomizeScreen(
+                        pizzaName: 'Veggie',
+                      ),
+                    ),
+                  );
+
+                  if (order != null) {
+                    final cartProvider =
+                        Provider.of<CartProvider>(context, listen: false);
+
+                    cartProvider.addOrder(order);
+                  }
+                },
+              ),
+   
+            const SizedBox(height: 50),
+
+            // ---------------------------------------------
+            // Gemini AI Recommendation
+            // ---------------------------------------------
+
+             ElevatedButton(
           onPressed: isLoadingRecommendation
             ? null
             : () async {
@@ -315,7 +433,6 @@ class _MenuScreenState extends State<MenuScreen> {
                 await GeminiService.getPizzaRecommendation();
 
               if (!context.mounted) return;
-
               
               showDialog(
                 context: context,
@@ -410,261 +527,9 @@ class _MenuScreenState extends State<MenuScreen> {
                 strokeWidth: 2,
               ),
             )
-          : const Text('🤖 Get AI Recommendation'),
+          : const Text("👨‍🍳 Can't decide? Ask our AI Chef!"),
 
         ),
-
-const SizedBox(height: 20),
-
-
-
-        /*
-        ElevatedButton(
-          onPressed: isLoadingRecommendation
-            ? null
-            : () async {
-              
-              setState(() {
-                isLoadingRecommendation = true;
-              });
-
-              final recommendation =
-                await GeminiService.getPizzaRecommendation();
-
-              if (!context.mounted) return;
-
-              setState(() {
-                isLoadingRecommendation = false;
-              });
-
-              showDialog(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: const Text('🤖 AI Recommendation'),
-                  content: Text(recommendation),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('OK'),
-                    ),
-                  ],
-            ),
-          );
-        },
-
-        child: isLoadingRecommendation
-          ? const SizedBox(
-         width: 20,
-         height: 20,
-         child: CircularProgressIndicator(
-          strokeWidth: 2,
-          ),
-          )
-
-          : const Text('🤖 Get AI Recommendation'),
-
-        ),
-               // Testing button
-              ElevatedButton(
-                onPressed: () async {
-                  
-                  showDialog(
-                    context: context,
-                    builder: (context) => const AlertDialog(
-                      title: Text('Test'),
-                      content: Text('AI button pressed'),
-                    ),
-                  );
-                },
-                child: const Text('🤖 Get AI Recommendation'),
-              ),
-              
-              
-              ElevatedButton(
-                onPressed: () async {
-                  final recommendation =
-                  await GeminiService.getPizzaRecommendation();
-
-                  if (!context.mounted) return;
-
-                  showDialog(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      title: const Text('🤖 AI Recommendation'),
-                      content: Text(recommendation),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text('OK'),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-
-                child: const Text('🤖 Get AI Recommendation'),
-              ),
-              
-
-
-              const SizedBox(height: 20),
-              */
-
-
-            // --------------------------------------------------------------------
-            // Pizza button - Margherita
-            // ------------------------------------------------------------------
-            
-           /*  ElevatedButton(
-           /* style: pizzaButtonStyle,*/
-               onPressed: () async {
-                final order = await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const CustomizeScreen(
-                      pizzaName: 'Margherita',
-                    ),
-                  ),
-                );
-
-                if (order != null) {
-                  final cartProvider = 
-                    Provider.of<CartProvider>(context, listen: false);
-                  
-                  cartProvider.addOrder(order);              
-                }
-              },
-              child: const Text('🍕 Margherita'),
-            ),
-          */
-
-            buildPizzaCard(
-              title: 'Margherita',
-              description: 'Classic Cheese Pizza',
-              icon: Icons.local_pizza,
-              onPressed: () async {
-                final order = await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const CustomizeScreen(
-                      pizzaName: 'Margherita',
-                    ),
-                  ),
-                );
-
-                if (order != null) {
-                  final cartProvider =
-                      Provider.of<CartProvider>(context, listen: false);
-
-                  cartProvider.addOrder(order);
-                }
-              },
-            ),
-
-            const SizedBox(height: 20),
-
-            // --------------------------------------------------------------------
-            // Pizza button - Pepperoni
-            // ------------------------------------------------------------------
-
-          /*  ElevatedButton(
-          /*  style: pizzaButtonStyle,*/
-              onPressed: () async {
-                final order = await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const CustomizeScreen(
-                      pizzaName: 'Pepperoni',
-                    ),
-                  ),
-                );
-
-                if (order != null) {
-                  final cartProvider = 
-                    Provider.of<CartProvider>(context, listen: false);
-                  
-                  cartProvider.addOrder(order);              
-                }
-              },
-              child: const Text('🍕 Pepperoni'),
-            ),
-            */
-
-            buildPizzaCard(
-              title: 'Pepperoni',
-              description: 'Customer Favorite',
-              icon: Icons.local_pizza,
-              onPressed: () async {
-                final order = await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const CustomizeScreen(
-                      pizzaName: 'Pepperoni',
-                    ),
-                  ),
-                );
-
-                if (order != null) {
-                  final cartProvider =
-                      Provider.of<CartProvider>(context, listen: false);
-
-                  cartProvider.addOrder(order);
-                }
-              },
-            ),
-
-            const SizedBox(height: 20),
-
-            // --------------------------------------------------------------------
-            // Pizza button - Veggie
-            // ------------------------------------------------------------------
-
-          /*  ElevatedButton(
-          /*  style: pizzaButtonStyle,*/
-              onPressed: () async {
-                final order = await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const CustomizeScreen(
-                      pizzaName: 'Veggie',
-                    ),
-                  ),
-                );
-
-                if (order != null) {
-                  final cartProvider = 
-                    Provider.of<CartProvider>(context, listen: false);
-                  
-                  cartProvider.addOrder(order);              
-                }
-              },
-              child: const Text('🍕 Veggie'),
-            ),
-            */
-              buildPizzaCard(
-                title: 'Veggie',
-                description: 'Fresh Garden Vegetables',
-                icon: Icons.eco,
-                onPressed: () async {
-                  final order = await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const CustomizeScreen(
-                        pizzaName: 'Veggie',
-                      ),
-                    ),
-                  );
-
-                  if (order != null) {
-                    final cartProvider =
-                        Provider.of<CartProvider>(context, listen: false);
-
-                    cartProvider.addOrder(order);
-                  }
-                },
-              ),
-   
-            const SizedBox(height: 20),
 
             ],
           ),
