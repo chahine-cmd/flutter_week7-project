@@ -11,6 +11,7 @@ import 'cart_provider.dart';
 import 'package:flutter/material.dart';
 import 'theme.dart';
 
+
 //-----------------------------------
 // Application Entry Point
 // Firebase Initialization
@@ -327,7 +328,7 @@ class _MenuScreenState extends State<MenuScreen> {
                   cartProvider.addOrder(order);              
                 }
               },
-              child: const Text('🍕 Margherita'),
+              child: const Text('Margherita'),
             ),
           */
 
@@ -335,6 +336,7 @@ class _MenuScreenState extends State<MenuScreen> {
               title: 'Margherita',
               description: 'Classic Cheese Pizza',
               icon: Icons.local_pizza,
+
               onPressed: () async {
                 final order = await Navigator.push(
                   context,
@@ -360,11 +362,13 @@ class _MenuScreenState extends State<MenuScreen> {
             // Pizza button - Pepperoni
             // ------------------------------------------------------------------
 
-            buildPizzaCard(
-              title: 'Pepperoni',
-              description: 'Customer Favorite',
-              icon: Icons.local_pizza,
-              onPressed: () async {
+            
+              buildPizzaCard(
+                title: 'Pepperoni',
+                description: 'Customer Favorite',
+                icon: Icons.circle,
+                onPressed: () async {
+              
                 final order = await Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -394,6 +398,7 @@ class _MenuScreenState extends State<MenuScreen> {
                 title: 'Veggie',
                 description: 'Fresh Garden Vegetables',
                 icon: Icons.eco,
+
                 onPressed: () async {
                   final order = await Navigator.push(
                     context,
@@ -1213,7 +1218,11 @@ class CustomizeScreen extends StatefulWidget {
               contentPadding: EdgeInsets.zero,
               dense: true,
               controlAffinity: ListTileControlAffinity.leading,
-              title: const Text('Garlic Bread'),
+              title: const Text('Garlic Bread',
+              style: TextStyle(
+                fontSize: 16,
+              ),
+              ),
               value: selectedSides.contains('Garlic Bread'),
               onChanged: (selected) {
                 setState(() {
@@ -1230,7 +1239,11 @@ class CustomizeScreen extends StatefulWidget {
               contentPadding: EdgeInsets.zero,
               dense: true,
               controlAffinity: ListTileControlAffinity.leading,
-              title: const Text('French Fries'),
+              title: const Text('French Fries',
+              style: TextStyle(
+                fontSize: 16,
+              ),
+              ),
               value: selectedSides.contains('French Fries'),
               onChanged: (selected) {
                 setState(() {
@@ -1247,7 +1260,11 @@ class CustomizeScreen extends StatefulWidget {
               contentPadding: EdgeInsets.zero,
               dense: true,
               controlAffinity: ListTileControlAffinity.leading,
-              title: const Text('Chicken Wings'),
+              title: const Text('Chicken Wings',
+              style: TextStyle(
+                fontSize: 16,
+              ),
+              ),
               value: selectedSides.contains('Chicken Wings'),
               onChanged: (selected) {
                 setState(() {
@@ -1264,7 +1281,11 @@ class CustomizeScreen extends StatefulWidget {
               contentPadding: EdgeInsets.zero,
               dense: true,
               controlAffinity: ListTileControlAffinity.leading, //moved checkbox to the left
-              title: const Text('Mozzarella Sticks'),
+              title: const Text('Mozzarella Sticks',
+              style: TextStyle(
+                fontSize: 16,
+              ),
+              ),
               value: selectedSides.contains('Mozzarella Sticks'),
               onChanged: (selected) {
                 setState(() {

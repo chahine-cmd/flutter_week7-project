@@ -127,11 +127,6 @@ class GeminiService {
       Keep the response short and friendly.
       ''';
 
-      /*
-          'Recommend a pizza for a customer in a pizza shop. '
-          'Include size, crust, and toppings in 2 sentences.';
-      */
-
       final response = await model.generateContent([Content.text(prompt)]).timeout(
         const Duration(seconds: 60),
       );
