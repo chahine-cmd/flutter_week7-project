@@ -30,6 +30,67 @@ In the meantime, why not build your own pizza using our customization options?
   static const List<String> _pizzas = ['Margherita', 'Pepperoni', 'Veggie'];
 
   static const String _prompt = '''
+  You are a pizza ordering assistant.
+
+  Return ONLY valid JSON.
+
+  Use ONLY items from this menu:
+
+  Pizza:
+  - Margherita
+  - Pepperoni
+  - Veggie
+
+  Size:
+  - Small
+  - Medium
+  - Large
+
+  Crust:
+  - Thin Crust
+  - Thick Crust
+  - Cheese Stuffed Crust
+
+  Toppings:
+  - Extra Cheese
+  - Olive
+  - Mushrooms
+  - Peppers
+  - Pineapple
+  - Onions
+  - Jalapenos
+  - Chicken
+  - Beef
+
+  Drink:
+  - Pepsi
+  - Fanta
+  - Sprite
+  - Water
+
+  Side:
+  - Garlic Bread
+  - French Fries
+  - Chicken Wings
+  - Mozzarella Sticks
+
+  Return exactly this format:
+
+  {
+    "pizza":"Pepperoni",
+    "size":"Large",
+    "crust":"Thin Crust",
+    "toppings":["Extra Cheese","Mushrooms"],
+    "drink":"Pepsi",
+    "side":"Garlic Bread",
+    "message":"I recommend this combination because it is one of our most popular meals."
+  }
+
+  Return JSON only.
+  ''';
+
+/*
+  static const String _prompt = '''
 You are a friendly pizza shop assistant. Recommend one order.
 Reply with ONE short, friendly sentence only, no lists, no markdown, no extra text.
 
@@ -45,6 +106,8 @@ Include the pizza, size, crust, two toppings, a drink and a side.
 Use the exact item names from the menu.
 Vary your choices each time.
 ''';
+*/
+
 
   static bool _isRetryable(Object e) {
     final msg = e.toString().toLowerCase();
@@ -78,9 +141,19 @@ Vary your choices each time.
               .timeout(const Duration(seconds: 15));
 
           final text = response.text;
+          print('GEMINI RAW RESPONSE:');
+          print(text);
+
+          if (text != null && text.isNotEmpty) {
+          return text.replaceAll('*', '').trim();
+          }
+          /*  
+          final text = response.text;
           if (text != null && text.isNotEmpty) {
             return text.replaceAll('*', '').trim();
           }
+          */
+
         } catch (e) {
           debugPrint('Gemini [$modelName, attempt $attempt]: $e');
           if (!_isRetryable(e)) break; // quota/key/model error: try next model

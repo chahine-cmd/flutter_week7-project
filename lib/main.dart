@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'cart_provider.dart';
 import 'package:flutter/material.dart';
 import 'theme.dart';
+import 'dart:convert';
 
 
 //-----------------------------------
@@ -437,6 +438,9 @@ class _MenuScreenState extends State<MenuScreen> {
                 final recommendation =
                 await GeminiService.getPizzaRecommendation();
 
+                final recommendationData =
+                jsonDecode(recommendation);
+
               if (!context.mounted) return;
               
               showDialog(
@@ -444,7 +448,20 @@ class _MenuScreenState extends State<MenuScreen> {
                 builder: (context) => AlertDialog(
                   title: const Text('🤖 AI Recommendation'),
                   content: Text(
-                    recommendation,
+                    '${recommendationData['pizza']} Pizza\n\n'
+                    'Size: ${recommendationData['size']}\n'
+                    'Crust: ${recommendationData['crust']}\n'
+                    'Toppings: ${(recommendationData['toppings'] as List).join(", ")}\n'
+                    'Drink: ${recommendationData['drink']}\n'
+                    'Side: ${recommendationData['side']}\n\n'
+                    '${recommendationData['message']}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.black,
+                    ),
+                  ),
+                    /*
+                    recommendationData['message'],
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: recommendation.contains('Pizza Bot')
@@ -454,19 +471,32 @@ class _MenuScreenState extends State<MenuScreen> {
                         ? FontWeight.bold
                         : FontWeight.normal,
                     ),
-                    ),
+                    ), */
                   actions: [
                     TextButton(
                       onPressed: () {
                         final cartProvider = 
                           Provider.of<CartProvider>(context, listen: false);
                           
+                          final order =
+                            '${recommendationData['pizza']}\n'
+                            'Size: ${recommendationData['size']}\n'
+                            'Crust: ${recommendationData['crust']}\n'
+                            'Toppings: ${(recommendationData['toppings'] as List).join(", ")}\n'
+                            'Drink: ${recommendationData['drink']}\n'
+                            'Sides: ${recommendationData['side']}';
+
+                          
+                          cartProvider.addOrder(order);
+                          
+                          /*
                           cartProvider.addOrder(
                             'Pepperoni\n'
                             'Size: Large\n'
                             'Crust: Thin Crust\n'
                             'Toppings: Extra Cheese, Mushrooms',
                           );
+                          */
 
                           Navigator.pop(context);
                       },
@@ -474,6 +504,24 @@ class _MenuScreenState extends State<MenuScreen> {
                          child: const Text('Add To Cart'),
                     ),
 
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => CustomizeScreen(
+                              pizzaName: recommendationData['pizza'],
+                            ),
+                          ),
+                        );
+                      },
+                      child: const Text('Customize Instead'),
+                    ),
+                    
+                    
+                    /*
                     TextButton(
                       onPressed: () {
                         Navigator.pop(context);
@@ -489,7 +537,8 @@ class _MenuScreenState extends State<MenuScreen> {
                       },
                       child: const Text('Customize Instead'),
                     ), 
-                   
+                    */
+
                     TextButton(
                       onPressed: () => Navigator.pop(context),
                       child: const Text('Close'),
@@ -1559,8 +1608,73 @@ class CartScreen extends StatelessWidget {
               ElevatedButton(
                 onPressed: () async {
 
+                  if (cartProvider.orders.isEmpty) {
+                      showDialog(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: const Text(
+                            'Empty Cart',
+                            style: TextStyle(
+                              color: Colors.red,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          content: const Text(
+                            'Please add at least one item before placing an order.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('OK'),
+                            ),
+                          ],
+                        ),
+                      );
+                      return;
+                    }
                   // Save completed order to Firebase Firestore
 
+
+                  try {
+                    await FirebaseFirestore.instance.collection('orders').add({
+                      'orders': orders,
+                      'timestamp': Timestamp.now(),
+                    });
+
+                    clearCart();
+
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ConfirmationScreen(),
+                      ),
+                    );
+                  }
+                  catch (e) {
+                    showDialog(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: const Text(
+                          'Order Failed',
+                          style: TextStyle(
+                            color: Colors.red,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        content: const Text(
+                          'Unable to save your order. Please try again.',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('OK'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  /*
                   await FirebaseFirestore.instance.collection('orders').add({
                     'orders': orders,
                     'timestamp': Timestamp.now(),
@@ -1573,8 +1687,9 @@ class CartScreen extends StatelessWidget {
                     MaterialPageRoute(
                       builder: (context) => const ConfirmationScreen(),
                     ),
-                  );
+                  ); */
                 },
+                
 
                 child: const Text('Place Order'),
               ),
@@ -1681,7 +1796,7 @@ class ConfirmationScreen extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16,
-                color: Colors.blue
+                color: Colors.green
               ),
             ),
 
@@ -1729,10 +1844,3 @@ class ConfirmationScreen extends StatelessWidget {
     );
   }
 }
-//Git push
-//git init
-//git add .
-//git commit -m "Initial commit"
-//git remote add origin https://github.com/yourusername/yourrepo.git
-//git branch -M main
-//git push -u origin main
